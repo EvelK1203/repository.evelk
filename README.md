@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="zips/plugin.program.evelk.manager/icon.png" alt="EvelK Custom Site Manager logo" width="200" />
+</p>
+
 # EvelK Repository
 
 The official repository for **EvelK Custom Site Manager**, a companion add-on for the [CuMination Kodi add-on](https://github.com/dobbelina/repository.dobbelina).
