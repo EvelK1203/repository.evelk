@@ -2,8 +2,6 @@
   <img src="zips/plugin.program.evelk.manager/icon.png" alt="EvelK Custom Site Manager logo" width="200" />
 </p>
 
-# EvelK Repository
-
 The official repository for **EvelK Custom Site Manager**, a companion add-on for the [CuMination Kodi add-on](https://github.com/dobbelina/repository.dobbelina).
 
 The Site Manager makes it easy to discover, install and update custom sites from the [EvelK Custom Sites archive](https://github.com/EvelK1203/Cumination-Custom-Sites) directly in Kodi.
