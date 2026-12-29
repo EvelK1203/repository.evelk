@@ -1,3 +1,6 @@
+1.1.2
+- Add supplied EvelK motorcycle logo as Kodi icon.
+
 1.1.1
 - Display the manager version in dialog titles (repository update test).
 

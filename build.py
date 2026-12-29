@@ -13,6 +13,10 @@ for folder in sorted((ROOT/"source").iterdir()):
     addon=ET.parse(folder/"addon.xml").getroot()
     ID=addon.attrib["id"];version=addon.attrib["version"];index.append(addon)
     out=feed/ID;out.mkdir(exist_ok=True)
+    # Kodi may fetch the repository listing artwork outside the ZIP.
+    for asset in addon.findall("./extension/assets/icon"):
+        if asset.text and (folder/asset.text).is_file():
+            dest=out/asset.text;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(folder/asset.text,dest)
     with zipfile.ZipFile(out/f"{ID}-{version}.zip","w",zipfile.ZIP_DEFLATED) as z:
         for p in sorted(folder.rglob("*")):
             if p.is_file() and "__pycache__" not in p.parts and p.suffix!=".pyc":
