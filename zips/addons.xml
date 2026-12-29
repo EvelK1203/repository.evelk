@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<addons>
+  <addon id="plugin.program.evelk.manager" name="EvelK Custom Site Manager" version="1.0.0" provider-name="EvelK">
+    <requires>
+      <import addon="xbmc.python" version="3.0.0" />
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="default.py">
+      <provides>executable</provides>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+      <summary lang="en_GB">Manage packages from your private archive</summary>
+      <description lang="en_GB">Find, verify, install and update archived custom Python site packages with explicit user approval.</description>
+      <platform>all</platform>
+      <license>GPL-3.0-or-later</license>
+    </extension>
+  </addon>
+  <addon id="repository.evelk" name="EvelK Repository" version="1.0.0" provider-name="EvelK">
+    <extension point="xbmc.addon.repository">
+      <dir minversion="19.0.0">
+        <info>https://raw.githubusercontent.com/EvelK1203/repository.evelk/main/zips/addons.xml</info>
+        <checksum>https://raw.githubusercontent.com/EvelK1203/repository.evelk/main/zips/addons.xml.md5</checksum>
+        <datadir zip="true">https://raw.githubusercontent.com/EvelK1203/repository.evelk/main/zips/</datadir>
+      </dir>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+      <summary lang="en_GB">EvelK add-on repository</summary>
+      <description lang="en_GB">Repository for EvelK utilities. Standard Kodi updates require public repository access.</description>
+      <platform>all</platform>
+    </extension>
+  </addon>
+</addons>

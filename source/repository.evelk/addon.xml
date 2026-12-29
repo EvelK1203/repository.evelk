@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="repository.evelk" name="EvelK Repository" version="1.0.0" provider-name="EvelK">
+  <extension point="xbmc.addon.repository">
+    <dir minversion="19.0.0">
+      <info>https://raw.githubusercontent.com/EvelK1203/repository.evelk/main/zips/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/EvelK1203/repository.evelk/main/zips/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/EvelK1203/repository.evelk/main/zips/</datadir>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">EvelK add-on repository</summary>
+    <description lang="en_GB">Repository for EvelK utilities. Standard Kodi updates require public repository access.</description>
+    <platform>all</platform>
+  </extension>
+</addon>

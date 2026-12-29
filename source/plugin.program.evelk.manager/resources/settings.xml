@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings>
+  <category label="Private archive">
+    <setting id="github_token" type="text" label="Read-only GitHub token" option="hidden" default="" />
+  </category>
+</settings>
