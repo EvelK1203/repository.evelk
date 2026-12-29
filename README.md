@@ -1,23 +1,26 @@
 # EvelK Repository
 
-Development repository for EvelK Kodi utilities. Both this repository and the separate package archive are private during development.
+Kodi add-on repository for EvelK utilities. Current manager: 1.1.0 (anonymous public catalogue and package downloads). Both repositories may remain private during development; normal Kodi repository installation and updates require the public launch steps below.
 
-## Install for development (Kodi 21)
-1. Download `zips/plugin.program.evelk.manager/plugin.program.evelk.manager-1.0.0.zip` from the authenticated GitHub website. Transfer the ZIP to your Kodi device.
-2. In Kodi choose Add-ons > Install from ZIP file; approve Kodi's own unknown-source warning only if you trust this code.
-3. Open the manager from Program add-ons. CuMination must already be installed and opened once to initialize its database.
-4. Go to Settings. In your GitHub account create a fine-grained personal access token limited to **EvelK1203/Cumination-Custom-Sites** with repository Contents: Read-only (Metadata access is automatic). Set an expiration and revoke old tokens when no longer needed. Enter it locally on the device, not in a chat or repository. Kodi hides the input but stores the token in its local add-on settings; protect device backups and filesystem access.
-5. Select Available sites & updates. First scan reads a coherent Git tree, builds a catalogue from the archived per-project manifests and SHA-256 metadata, then caches it by tree SHA. New archive commits are detected without a manager release. Only new packages and newer versions appear.
-6. Select an individual item or the multi-select/bulk menu. Confirm the batch. Downloads are verified before installation, and only the selected trusted packages are enabled. The manager does not run package code itself. Reopen CuMination after installation.
-7. Optionally select an existing custom list or create one. Sites whose default entry point cannot be identified statically are installed but skipped for list insertion; the manager reports these.
+## Maintainer: prepare the public distribution
 
-## Automatic updates
-The repository bootstrap ZIP is `zips/repository.evelk/repository.evelk-1.0.0.zip`. Kodi's standard update feed is generated, but **cannot be accessed anonymously while this distribution repository is private**. During development install manager ZIPs manually. Once the distribution repository is made public, install the repository ZIP and install the manager from it (or associate/reinstall from this repository if already installed manually). Enable Kodi automatic add-on updates. The separate custom-site archive can remain private permanently; no token is included in the feed or packages.
+1. Install/update EvelK Archive Utility 1.0.3 or later. With the existing CuMination-Custom-Sites checkout and subfolder `sites`, select **Refresh Kodi catalogue** to generate and push `catalog.json`. Every subsequent archive push refreshes it automatically.
+2. Review the entire history and packages of both repositories for private information and distribution rights before changing visibility. Public repositories expose their Git history and archived source. No token is needed or embedded in the public manager.
+3. Make both `EvelK1203/repository.evelk` and `EvelK1203/Cumination-Custom-Sites` public when ready. While private, anonymous requests will fail (expected). The old 1.0.0 developer manager supported a read-only local token; 1.1.0 no longer uses it and clears the legacy setting on launch. Revoke the old token in GitHub if it is no longer needed.
+
+## Standard Kodi installation (Kodi 21)
+1. Download [repository.evelk-1.0.0.zip](https://github.com/EvelK1203/repository.evelk/blob/main/zips/repository.evelk/repository.evelk-1.0.0.zip), using Download raw file. Transfer to Kodi.
+2. Kodi > Add-ons > Install from ZIP file. Confirm Kodi's own warnings only if you trust the repository.
+3. Install from repository > EvelK Repository > Program add-ons > EvelK Custom Site Manager > Install.
+4. Enable automatic add-on updates in Kodi if desired. New manager versions are announced through the repository's addons.xml and checksum. Existing manual installations may need to be reinstalled from the repository to establish the update origin.
+5. Open CuMination once to initialize its database. Open the manager from Program add-ons. The catalogue automatically lists new packages and versions newer than your installed version. No account or token is required.
+6. Select an individual item or multi-select/bulk menu. Confirm the batch. Downloads are verified before installation, and only selected trusted packages are enabled. The manager does not execute package code. Reopen CuMination after installation.
+7. Optionally select an existing custom list or create one. If a package's default entry point cannot be identified statically, it is installed but skipped for list insertion; the manager reports these.
 
 ## Compatibility and safety
-The manager targets the documented upstream CuMination SQLite layout and its local profile folder. It checks required table columns, refuses unsupported layouts, verifies the ZIP and Git blob, refuses downgrades and unsafe paths, and uses a per-package SQL transaction with file rollback on ordinary errors. It preserves existing favorites; matching site-level custom-list entries are refreshed. A crash or simultaneous CuMination activity can still interrupt installation: close CuMination, and back up its profile and custom favorites database first. Only a local SQLite favorites database is supported. The existing custom-site setting is changed only with explicit permission. Packages are trusted executable code when CuMination subsequently imports them; a checksum is integrity verification, not a malware audit.
+Targets the upstream CuMination SQLite layout and local profile directory. Checks required table columns, verifies ZIP SHA-256, refuses downgrades and unsafe paths, and uses a per-package transaction with file rollback on ordinary errors. Preserves existing favorites and refreshes matching site-level custom-list entries. Back up CuMination's profile and local custom favorites database first; close CuMination before installing. An interruption can still break consistency. Package integrity is not a malware audit; trusted Python code will execute when CuMination imports it. The repository uses standard HTTPS raw GitHub delivery.
 
 ## Release development
-Update the add-on version in its addon.xml, run `python build.py`, test and commit both source and zips to main. Historical ZIPs remain in versioned filenames. Run `python -m unittest discover -s tests -v` for offline tests. Live Windows and Fire TV installation and GitHub token authentication remain to be verified.
+Bump the add-on version in its addon.xml, run `python build.py`, test and commit source and zips to main. Historical ZIPs remain in versioned filenames. Run `python -m unittest discover -s tests -v` for offline tests. Public anonymous download, Kodi repository installation and auto-update on Windows and Fire TV require live verification after visibility changes.
 
 Author: EvelK.

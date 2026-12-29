@@ -12,6 +12,9 @@ from resources import core
 
 ADDON=xbmcaddon.Addon()
 DIALOG=xbmcgui.Dialog()
+# Clear old development credentials locally; public distribution never uses them.
+if ADDON.getSetting("github_token"):
+    ADDON.setSetting("github_token","")
 BASE=sys.argv[0]
 HANDLE=int(sys.argv[1])
 PARAMS={k:v[0] for k,v in parse_qs(sys.argv[2][1:]).items()}
@@ -29,13 +32,13 @@ def context():
     return target,db,profile/"custom_sites"
 
 def client():
-    return core.GitHub(ADDON.getSetting("github_token").strip())
+    return core.PublicArchive()
 
 def catalog():
     # Token is never logged or placed in a plugin URL.
     progress=xbmcgui.DialogProgress()
-    progress.create(TITLE,"Checking private archive catalogue…")
-    try:return core.get_catalog(client(),PROFILE/"catalog-cache.json")
+    progress.create(TITLE,"Checking public archive catalogue…")
+    try:return client().catalogue()
     finally:progress.close()
 
 def item(label, action, folder=True, **params):
@@ -51,7 +54,6 @@ def main():
     item("Install all new sites","bulk",False,kind="New")
     item("Update all installed sites","bulk",False,kind="Update")
     item("Installed sites","installed")
-    item("Settings","settings",False)
     done()
 
 def get_available():
@@ -106,7 +108,7 @@ def install_batch(action):
     if not picked:
         DIALOG.notification(TITLE,"No matching new sites or updates")
         done(False);return
-    if not DIALOG.yesno(TITLE,f"Install and enable {len(picked)} selected package(s) from your private archive? Only trusted Python packages should be installed. Close CuMination before updating."):
+    if not DIALOG.yesno(TITLE,f"Install and enable {len(picked)} selected package(s) from the EvelK archive? Only trusted Python packages should be installed. Close CuMination before updating."):
         done(False);return
     if target.getSetting("custom_sites")!="true":
         if not DIALOG.yesno(TITLE,"Custom sites are disabled globally in CuMination. Enable this feature? Previously enabled custom sites may also load."):
@@ -120,7 +122,7 @@ def install_batch(action):
             if progress.iscanceled():break
             progress.update(int(i*100/len(picked)),p["title"])
             try:
-                data=gh.blob(p["blob"])
+                data=gh.package(p)
                 installed.append(core.install(db,folder,p,data))
             except Exception as e:
                 failed.append(p["title"]+": "+str(e))
@@ -140,7 +142,6 @@ try:
     elif action=="available":display()
     elif action=="installed":show_installed()
     elif action in ("install","bulk"):install_batch(action)
-    elif action=="settings":ADDON.openSettings();done(False)
     else:done(False)
 except Exception as e:
     DIALOG.ok(TITLE,str(e))

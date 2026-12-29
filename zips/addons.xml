@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <addons>
-  <addon id="plugin.program.evelk.manager" name="EvelK Custom Site Manager" version="1.0.0" provider-name="EvelK">
+  <addon id="plugin.program.evelk.manager" name="EvelK Custom Site Manager" version="1.1.0" provider-name="EvelK">
     <requires>
       <import addon="xbmc.python" version="3.0.0" />
     </requires>
@@ -8,7 +8,7 @@
       <provides>executable</provides>
     </extension>
     <extension point="xbmc.addon.metadata">
-      <summary lang="en_GB">Manage packages from your private archive</summary>
+      <summary lang="en_GB">Manage packages from the EvelK archive</summary>
       <description lang="en_GB">Find, verify, install and update archived custom Python site packages with explicit user approval.</description>
       <platform>all</platform>
       <license>GPL-3.0-or-later</license>

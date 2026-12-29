@@ -1,7 +1,5 @@
 """Archive catalogue and verified ZIP installation helpers. No Kodi dependencies."""
 import ast
-import base64
-import concurrent.futures
 import datetime
 import hashlib
 import io
@@ -49,79 +47,45 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):
         raise ValueError("Unexpected GitHub API redirect")
 
-class GitHub:
-    def __init__(self,token):
-        if not token or any(x.isspace() for x in token):raise ValueError("Enter a read-only GitHub token in Settings")
-        self.token=token
+class PublicArchive:
+    BASE="https://raw.githubusercontent.com/"+REPOSITORY+"/main/"
+    def __init__(self):
         self.opener=urllib.request.build_opener(NoRedirect())
-    def get(self,path):
-        req=urllib.request.Request("https://api.github.com/repos/"+REPOSITORY+"/"+path,headers={
-            "Authorization":"Bearer "+self.token,
-            "Accept":"application/vnd.github+json",
-            "X-GitHub-Api-Version":"2022-11-28",
-            "User-Agent":"EvelK-Site-Manager/1.0.0"})
+    def get(self,path,limit=LIMIT):
+        request=urllib.request.Request(self.BASE+path,headers={"User-Agent":"EvelK-Site-Manager/1.1.0"})
         try:
-            with self.opener.open(req,timeout=30) as response:
-                data=response.read(LIMIT*2+1)
-            if len(data)>LIMIT*2:raise ValueError("GitHub response too large")
-            return json.loads(data)
+            with self.opener.open(request,timeout=30) as response:
+                data=response.read(limit+1)
+            if len(data)>limit:raise ValueError("Archive response exceeds size limit")
+            return data
         except urllib.error.HTTPError as e:
-            if e.code in (401,403,404):raise ValueError(f"GitHub HTTP {e.code}: verify token, repository access or rate limit") from None
-            raise ValueError(f"GitHub HTTP {e.code}") from None
-        except urllib.error.URLError:
-            raise ValueError("GitHub network connection failed") from None
-    def tree(self):
-        data=self.get("git/trees/main?recursive=1")
-        if data.get("truncated"):raise ValueError("Archive tree truncated; catalogue unavailable")
+            if e.code==404:raise ValueError("Public archive or catalog.json unavailable. The maintainer must publish the catalogue and make the archive public.") from None
+            raise ValueError(f"Archive HTTP {e.code}") from None
+        except urllib.error.URLError:raise ValueError("Archive network connection failed") from None
+    def catalogue(self):
+        d=json.loads(self.get("catalog.json",5*1024*1024))
+        if d.get("format")!="evelk-kodi-catalog-v1" or not isinstance(d.get("items"),list):
+            raise ValueError("Invalid archive catalogue")
+        result=[];seen=set()
+        for i in d["items"]:
+            key=(safe_id(i["author"]),safe_id(i["name"]))
+            version(i["version"])
+            if key in seen:raise ValueError("Duplicate identity in catalogue")
+            seen.add(key)
+            if not isinstance(i["title"],str) or not re.fullmatch(r"[0-9a-f]{64}",i["sha256"]):raise ValueError("Invalid catalogue package metadata")
+            self.check_path(i["path"])
+            result.append(i)
+        return {"items":result,"errors":d.get("errors",[])}
+    @staticmethod
+    def check_path(path):
+        if not isinstance(path,str) or not re.fullmatch(r"sites/[a-z0-9-]+/releases/[a-z0-9.-]+\.zip",path):
+            raise ValueError("Invalid package path")
+        if any(part in (".","..") for part in path.split("/")):raise ValueError("Invalid package path")
+    def package(self,item):
+        path=item["path"];self.check_path(path)
+        data=self.get(path)
+        if hashlib.sha256(data).hexdigest()!=item["sha256"]:raise ValueError("Package checksum mismatch")
         return data
-    def blob(self,sha):
-        if not re.fullmatch(r"[0-9a-f]{40}",sha):raise ValueError("Invalid Git blob identifier")
-        data=self.get("git/blobs/"+sha)
-        if data.get("encoding")!="base64":raise ValueError("Unsupported Git blob encoding")
-        raw=base64.b64decode(data["content"])
-        if len(raw)>LIMIT:raise ValueError("Archive file too large")
-        if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\x00"+raw).hexdigest()!=sha:
-            raise ValueError("Git blob integrity mismatch")
-        return raw
-
-def build_catalog(client,tree):
-    """Catalogue is pinned to one Git tree, not mutable per-file branch URLs."""
-    paths={e["path"]:e["sha"] for e in tree["tree"] if e.get("type")=="blob"}
-    groups=sorted(p[:-len("/metadata.json")] for p in paths if re.fullmatch(r"sites/[^/]+/metadata\.json",p))
-    def one(group):
-        archived=json.loads(client.blob(paths[group+"/metadata.json"]))
-        meta=json.loads(client.blob(paths[group+"/source/meta.json"]))
-        if archived.get("managed_by")!="EvelK Archive Utility":raise ValueError("Unmanaged archive")
-        author=safe_id(meta["author"]);name=safe_id(meta["name"])
-        latest=archived["latest"];version(latest)
-        if meta["version"]!=latest:raise ValueError("Archive metadata mismatch")
-        release=next(r for r in archived["releases"] if r["version"]==latest)
-        file=safe_file(release["file"]); sha=release["sha256"]
-        if not re.fullmatch(r"[0-9a-f]{64}",sha):raise ValueError("Missing SHA256")
-        return {"author":author,"name":name,"title":clean_title(meta["title"]),"version":latest,
-                "sha256":sha,"blob":paths[group+"/releases/"+file],"path":group+"/releases/"+file}
-    items=[];errors=[]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        jobs={pool.submit(one,group):group for group in groups}
-        for f in concurrent.futures.as_completed(jobs):
-            try:items.append(f.result())
-            except Exception as e:errors.append(jobs[f]+": "+str(e))
-    counts={}
-    for item in items:
-        key=(item["author"],item["name"]);counts[key]=counts.get(key,0)+1
-    conflicts=[i for i in items if counts[(i["author"],i["name"])]>1]
-    if conflicts:errors.extend("Duplicate package identity: "+i["name"] for i in conflicts)
-    return {"tree":tree["sha"],"items":sorted([i for i in items if counts[(i["author"],i["name"])]==1],key=lambda x:x["title"].casefold()),"errors":errors}
-
-def get_catalog(client,cache):
-    t=client.tree()
-    try:
-        old=json.loads(cache.read_text(encoding="utf-8"))
-        if old.get("tree")==t["sha"] and not old.get("errors"):return old
-    except (OSError,ValueError):pass
-    data=build_catalog(client,t)
-    tmp=cache.with_suffix(".tmp");tmp.write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8");os.replace(tmp,cache)
-    return data
 
 def connect_db(db):
     if not db.is_file():raise ValueError("Open CuMination once to initialize its database")

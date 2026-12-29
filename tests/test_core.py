@@ -56,20 +56,26 @@ class Tests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):self.install("1.0.1",code="x=1")
         self.assertEqual((self.folder/"custom_1.py").read_bytes(),orig)
         self.assertEqual(core.installed(self.db)[("EvelK","sample")]["version"],"1.0.0")
-    def test_catalog_and_cache(self):
+    def test_public_catalog_and_package(self):
         data,item=package("1.0.10")
-        meta={"name":"sample","author":"EvelK","version":"1.0.10","title":"Sample"}
-        info={"managed_by":"EvelK Archive Utility","latest":"1.0.10","releases":[{"version":"1.0.10","file":"sample-1.0.10.zip","sha256":item["sha256"]}]}
-        files={"sites/sample/metadata.json":json.dumps(info).encode(),"sites/sample/source/meta.json":json.dumps(meta).encode(),"sites/sample/releases/sample-1.0.10.zip":data}
-        class Fake:
-            calls=0
-            def tree(self):return {"sha":"tree1","tree":[{"path":p,"sha":p,"type":"blob"} for p in files]}
-            def blob(self,sha):self.calls+=1;return files[sha]
-        gh=Fake();cache=self.root/"catalog.json"
-        result=core.get_catalog(gh,cache)
-        self.assertEqual(result["items"][0]["name"],"sample");self.assertEqual(result["errors"],[])
-        self.assertEqual(gh.calls,2)
-        core.get_catalog(gh,cache);self.assertEqual(gh.calls,2)
+        item["path"]="sites/sample/releases/sample-1.0.10.zip"
+        class Fake(core.PublicArchive):
+            def __init__(self):pass
+            def get(self,path,limit=core.LIMIT):
+                if path=="catalog.json":return json.dumps({"format":"evelk-kodi-catalog-v1","items":[item],"errors":[]}).encode()
+                return data
+        gh=Fake(); result=gh.catalogue()
+        self.assertEqual(result["items"][0]["name"],"sample")
+        self.assertEqual(gh.package(item),data)
+        with self.assertRaises(ValueError):gh.package(dict(item,sha256="0"*64))
+        with self.assertRaises(ValueError):gh.package(dict(item,path="https://example.invalid/x.zip"))
+    def test_invalid_catalog(self):
+        _,item=package();item["path"]="sites/sample/releases/sample-1.0.0.zip"
+        class Fake(core.PublicArchive):
+            def __init__(self):pass
+            def get(self,path,limit=core.LIMIT):
+                return json.dumps({"format":"evelk-kodi-catalog-v1","items":[item,item]}).encode()
+        with self.assertRaises(ValueError):Fake().catalogue()
     def test_unrecognized_route_not_guessed(self):
         e=self.install(code="x=1")
         self.assertIsNone(e["mode"])
