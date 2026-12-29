@@ -8,11 +8,17 @@ Kodi add-on repository for EvelK utilities. Current manager: 1.1.0 (anonymous pu
 2. Review the entire history and packages of both repositories for private information and distribution rights before changing visibility. Public repositories expose their Git history and archived source. No token is needed or embedded in the public manager.
 3. Make both `EvelK1203/repository.evelk` and `EvelK1203/Cumination-Custom-Sites` public when ready. While private, anonymous requests will fail (expected). The old 1.0.0 developer manager supported a read-only local token; 1.1.0 no longer uses it and clears the legacy setting on launch. Revoke the old token in GitHub if it is no longer needed.
 
+## Enable GitHub Pages (maintainer)
+
+After reviewing the repository history and making the distribution repository public, open repository Settings > Pages, select Deploy from a branch, choose main and /(root), and save. The generated index.html exposes a direct link to the root repository ZIP. Wait until Pages reports deployment success. The custom-site archive must also be public with catalog.json available for the manager to work.
+
 ## Standard Kodi installation (Kodi 21)
-1. Download [repository.evelk-1.0.0.zip](https://github.com/EvelK1203/repository.evelk/blob/main/zips/repository.evelk/repository.evelk-1.0.0.zip), using Download raw file. Transfer to Kodi.
-2. Kodi > Add-ons > Install from ZIP file. Confirm Kodi's own warnings only if you trust the repository.
-3. Install from repository > EvelK Repository > Program add-ons > EvelK Custom Site Manager > Install.
-4. Enable automatic add-on updates in Kodi if desired. New manager versions are announced through the repository's addons.xml and checksum. Existing manual installations may need to be reinstalled from the repository to establish the update origin.
+**Kodi File Manager address (available after GitHub Pages is enabled):** `https://evelk1203.github.io/repository.evelk/`
+
+1. Enable Unknown sources in Kodi Settings > System > Add-ons, only if you trust the repository.
+2. Open Settings > File manager > Add source. Select <None>, enter the address above, and name the source `EvelK Repository`. Save and open the source to confirm the repository ZIP appears.
+3. Open Add-ons > Install from ZIP file > EvelK Repository > repository.evelk-1.0.0.zip.
+4. Install from repository > EvelK Repository > Program add-ons > EvelK Custom Site Manager > Install. Kodi can automatically update it if enabled. Existing manual installations may need to be reinstalled from the repository to establish the update origin.
 5. Open CuMination once to initialize its database. Open the manager from Program add-ons. The catalogue automatically lists new packages and versions newer than your installed version. No account or token is required.
 6. Select an individual item or multi-select/bulk menu. Confirm the batch. Downloads are verified before installation, and only selected trusted packages are enabled. The manager does not execute package code. Reopen CuMination after installation.
 7. Optionally select an existing custom list or create one. If a package's default entry point cannot be identified statically, it is installed but skipped for list insertion; the manager reports these.
