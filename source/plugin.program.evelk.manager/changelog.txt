@@ -1,0 +1,5 @@
+1.1.1
+- Display the manager version in dialog titles (repository update test).
+
+1.1.0
+- Public catalogue and token-free package downloads.

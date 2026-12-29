@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="plugin.program.evelk.manager" name="EvelK Custom Site Manager" version="1.1.0" provider-name="EvelK">
+<addon id="plugin.program.evelk.manager" name="EvelK Custom Site Manager" version="1.1.1" provider-name="EvelK">
   <requires><import addon="xbmc.python" version="3.0.0"/></requires>
   <extension point="xbmc.python.pluginsource" library="default.py"><provides>executable</provides></extension>
   <extension point="xbmc.addon.metadata">

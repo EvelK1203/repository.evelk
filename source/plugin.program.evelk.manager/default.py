@@ -18,7 +18,7 @@ if ADDON.getSetting("github_token"):
 BASE=sys.argv[0]
 HANDLE=int(sys.argv[1])
 PARAMS={k:v[0] for k,v in parse_qs(sys.argv[2][1:]).items()}
-TITLE="EvelK Custom Site Manager"
+TITLE="EvelK Custom Site Manager v"+ADDON.getAddonInfo("version")
 PROFILE=Path(xbmcvfs.translatePath(ADDON.getAddonInfo("profile")))
 PROFILE.mkdir(parents=True,exist_ok=True)
 

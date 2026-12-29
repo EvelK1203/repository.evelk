@@ -1,6 +1,6 @@
 # EvelK Repository
 
-Kodi add-on repository for EvelK utilities. Current manager: 1.1.0 (anonymous public catalogue and package downloads). Both repositories may remain private during development; normal Kodi repository installation and updates require the public launch steps below.
+Kodi add-on repository for EvelK utilities. Current manager: 1.1.1 (anonymous public catalogue and package downloads). Both repositories may remain private during development; normal Kodi repository installation and updates require the public launch steps below.
 
 ## Maintainer: prepare the public distribution
 
