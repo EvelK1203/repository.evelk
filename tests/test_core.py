@@ -69,6 +69,22 @@ class Tests(unittest.TestCase):
         self.assertEqual(gh.package(item),data)
         with self.assertRaises(ValueError):gh.package(dict(item,sha256="0"*64))
         with self.assertRaises(ValueError):gh.package(dict(item,path="https://example.invalid/x.zip"))
+    def test_site_status_filtering_and_legacy(self):
+        data,item=package()
+        item["path"]="sites/sample/releases/sample-1.0.0.zip"
+        blocked=dict(item,site_status={"state":"broken","reason":"Host unavailable","checked":"2026-12-31"})
+        class Fake(core.PublicArchive):
+            def __init__(self):pass
+            def get(self,path,limit=core.LIMIT):
+                if path=="catalog.json":return json.dumps({"format":"evelk-kodi-catalog-v1","items":[],"unavailable":[blocked]}).encode()
+                return data
+        gh=Fake();cat=gh.catalogue()
+        self.assertEqual(cat["items"],[])
+        self.assertEqual(cat["unavailable"][0]["site_status"]["state"],"broken")
+        self.assertEqual(core.available([blocked],{}),[])
+        with self.assertRaises(ValueError):gh.package(blocked)
+        self.assertEqual(core.site_status(item)["state"],"untested")
+        self.assertEqual(len(core.available([dict(item,site_status={"state":"partial"})],{})),1)
     def test_invalid_catalog(self):
         _,item=package();item["path"]="sites/sample/releases/sample-1.0.0.zip"
         class Fake(core.PublicArchive):

@@ -9,6 +9,8 @@ The Site Manager makes it easy to discover, install and update custom sites from
 ## Features
 
 - Discover new custom sites and updates to sites already installed.
+- View site health, known issues and last checked dates, including installed sites.
+- Broken, offline and discontinued sites are excluded from installation and updates; partially working sites display a warning.
 - Install individual sites or select multiple sites at once.
 - Enable selected sites in CuMination as part of installation.
 - Optionally add installed sites to an existing or new CuMination custom list.
@@ -52,6 +54,12 @@ Kodi will automatically install future Site Manager updates if automatic updates
 6. Reopen CuMination to access your sites.
 
 The manager preserves existing favourites and verifies package integrity before installation. Back up your CuMination profile before making changes. Install only custom-site packages you trust.
+
+## Site status
+
+Open **Site status (all sites)** or **Unavailable sites** to check the maintainer’s latest assessment. Select a site to read the reason and last checked date. Untested sites remain available; partially working sites require confirmation. Blocked sites remain archived and are not automatically removed or disabled on your device.
+
+Maintainers can change a status in EvelK Archive Utility 1.1.0 or later without releasing a new site ZIP. Existing status is retained until explicitly changed.
 
 ## Links
 

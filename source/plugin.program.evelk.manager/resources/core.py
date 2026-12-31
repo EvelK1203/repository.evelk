@@ -16,6 +16,8 @@ import zipfile
 
 REPOSITORY = "EvelK1203/Cumination-Custom-Sites"
 LIMIT = 50 * 1024 * 1024
+SITE_STATES = {"working":"Working", "partial":"Partially working", "broken":"Broken", "offline":"Site offline", "discontinued":"Discontinued", "untested":"Untested"}
+BLOCKED_STATES = {"broken","offline","discontinued"}
 DB_COLUMNS = {
     "custom_sites": {"author","name","title","url","image","about","version","installed_at","enabled","module_file"},
     "custom_lists": {"name"},
@@ -43,6 +45,18 @@ def safe_file(value):
 def clean_title(s):
     return re.sub(r"\[/?(?:COLOR|B|I)[^\]]*\]","",s,flags=re.I).strip()
 
+def site_status(item):
+    value=item.get("site_status",{})
+    if not isinstance(value,dict):raise ValueError("Invalid site status")
+    state=value.get("state","untested")
+    reason=value.get("reason","")
+    checked=value.get("checked","")
+    if state not in SITE_STATES or not isinstance(reason,str) or not isinstance(checked,str):raise ValueError("Invalid site status")
+    return {"state":state,"reason":reason,"checked":checked}
+
+def is_available(item):
+    return site_status(item)["state"] not in BLOCKED_STATES
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):
         raise ValueError("Unexpected GitHub API redirect")
@@ -66,22 +80,28 @@ class PublicArchive:
         d=json.loads(self.get("catalog.json",5*1024*1024))
         if d.get("format")!="evelk-kodi-catalog-v1" or not isinstance(d.get("items"),list):
             raise ValueError("Invalid archive catalogue")
-        result=[];seen=set()
-        for i in d["items"]:
+        result=[];unavailable=[];seen=set()
+        blocked=d.get("unavailable",[])
+        if not isinstance(blocked,list):raise ValueError("Invalid unavailable catalogue")
+        for i in d["items"]+blocked:
             key=(safe_id(i["author"]),safe_id(i["name"]))
             version(i["version"])
             if key in seen:raise ValueError("Duplicate identity in catalogue")
             seen.add(key)
             if not isinstance(i["title"],str) or not re.fullmatch(r"[0-9a-f]{64}",i["sha256"]):raise ValueError("Invalid catalogue package metadata")
             self.check_path(i["path"])
-            result.append(i)
-        return {"items":result,"errors":d.get("errors",[])}
+            st=site_status(i)
+            if i in blocked and st["state"] not in BLOCKED_STATES:raise ValueError("Inconsistent unavailable catalogue")
+            entry=dict(i,site_status=st)
+            (result if is_available(entry) else unavailable).append(entry)
+        return {"items":result,"unavailable":unavailable,"errors":d.get("errors",[])}
     @staticmethod
     def check_path(path):
         if not isinstance(path,str) or not re.fullmatch(r"sites/[a-z0-9-]+/releases/[a-z0-9.-]+\.zip",path):
             raise ValueError("Invalid package path")
         if any(part in (".","..") for part in path.split("/")):raise ValueError("Invalid package path")
     def package(self,item):
+        if not is_available(item):raise ValueError("Site is marked unavailable")
         path=item["path"];self.check_path(path)
         data=self.get(path)
         if hashlib.sha256(data).hexdigest()!=item["sha256"]:raise ValueError("Package checksum mismatch")
@@ -106,6 +126,7 @@ def installed(db):
 def available(items,existing):
     results=[]
     for i in items:
+        if not is_available(i):continue
         entry=existing.get((i["author"],i["name"]))
         if entry is None:results.append(dict(i,status="New",installed=""))
         else:

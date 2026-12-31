@@ -54,6 +54,8 @@ def main():
     item("Install all new sites","bulk",False,kind="New")
     item("Update all installed sites","bulk",False,kind="Update")
     item("Installed sites","installed")
+    item("Site status (all sites)","status",scope="all")
+    item("Unavailable sites","status",scope="unavailable")
     done()
 
 def get_available():
@@ -66,18 +68,45 @@ def get_available():
 def display():
     _,_,_,available=get_available()
     if not available:
-        item("All archived sites are current","noop",False)
+        item("No available new sites or updates","noop",False)
     else:
         item("Select multiple packages…","bulk",False,kind="Select")
         for p in available:
             suffix=f"Update {p['installed']} → {p['version']}" if p["status"]=="Update" else f"New {p['version']}"
-            item(f"{p['title']}  [COLOR gray]{suffix}[/COLOR]","install",False,author=p["author"],name=p["name"])
+            item(f"{p['title']}  [COLOR gray]{suffix}[/COLOR]"+status_label(p,available=True),"install",False,author=p["author"],name=p["name"])
     done()
+
+def status_label(p,available=False):
+    st=core.site_status(p)
+    if available and st["state"]=="working":return ""
+    color={"working":"green","partial":"orange","broken":"red","offline":"red","discontinued":"gray","untested":"gray"}[st["state"]]
+    return f" [COLOR {color}][{core.SITE_STATES[st['state']]}][/COLOR]"
+
+def show_status():
+    cat=catalog()
+    entries=cat["unavailable"] if PARAMS.get("scope")=="unavailable" else cat["items"]+cat["unavailable"]
+    if not entries:item("No unavailable sites","noop",False)
+    for p in sorted(entries,key=lambda p:p["title"].casefold()):
+        item(f"{p['title']} v{p['version']}"+status_label(p),"status_detail",False,author=p["author"],name=p["name"])
+    done()
+
+def status_detail():
+    cat=catalog()
+    p=next((p for p in cat["items"]+cat["unavailable"] if (p["author"],p["name"])==(PARAMS.get("author"),PARAMS.get("name"))),None)
+    if p is None:raise ValueError("Site no longer present in catalogue")
+    st=core.site_status(p)
+    DIALOG.textviewer(p["title"],f"Status: {core.SITE_STATES[st['state']]}\nLatest archive version: {p['version']}\nLast checked: {st['checked'] or 'Not yet checked'}\n\n{st['reason'] or 'No additional information.'}")
+    done(False)
 
 def show_installed():
     _,db,_=context()
-    for v in sorted(core.installed(db).values(),key=lambda v:core.clean_title(v["title"]).casefold()):
-        item(f"{core.clean_title(v['title'])} v{v['version']}"+("" if v["enabled"] else " (disabled)"),"noop",False)
+    cat=catalog()
+    by_id={(p["author"],p["name"]):p for p in cat["items"]+cat["unavailable"]}
+    for key,v in sorted(core.installed(db).items(),key=lambda kv:core.clean_title(kv[1]["title"]).casefold()):
+        p=by_id.get(key)
+        label=f"{core.clean_title(v['title'])} v{v['version']}"+("" if v["enabled"] else " (disabled)")
+        if p:item(label+status_label(p),"status_detail",False,author=key[0],name=key[1])
+        else:item(label,"noop",False)
     done()
 
 def select_list(db,entries):
@@ -101,7 +130,7 @@ def install_batch(action):
     else:
         kind=PARAMS.get("kind")
         if kind=="Select":
-            selected=DIALOG.multiselect("Select packages",[f"{p['title']} — {p['status']} {p['version']}" for p in available])
+            selected=DIALOG.multiselect("Select packages",[f"{p['title']} — {p['status']} {p['version']}" + status_label(p,available=True) for p in available])
             if not selected:done(False);return
             picked=[available[i] for i in selected]
         else:picked=[p for p in available if p["status"]==kind]
@@ -110,6 +139,11 @@ def install_batch(action):
         done(False);return
     if not DIALOG.yesno(TITLE,f"Install and enable {len(picked)} selected package(s) from the EvelK archive? Only trusted Python packages should be installed. Close CuMination before updating."):
         done(False);return
+    partial=[p for p in picked if core.site_status(p)["state"]=="partial"]
+    if partial:
+        DIALOG.textviewer("Known issues","\n\n".join(p["title"]+": "+(core.site_status(p)["reason"] or "Partially working") for p in partial))
+        if not DIALOG.yesno(TITLE,"Continue with partially working sites?"):
+            done(False);return
     if target.getSetting("custom_sites")!="true":
         if not DIALOG.yesno(TITLE,"Custom sites are disabled globally in CuMination. Enable this feature? Previously enabled custom sites may also load."):
             done(False);return
@@ -141,6 +175,8 @@ try:
     if action=="main":main()
     elif action=="available":display()
     elif action=="installed":show_installed()
+    elif action=="status":show_status()
+    elif action=="status_detail":status_detail()
     elif action in ("install","bulk"):install_batch(action)
     else:done(False)
 except Exception as e:
