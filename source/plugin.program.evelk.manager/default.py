@@ -79,7 +79,7 @@ def display():
 def status_label(p,available=False):
     st=core.site_status(p)
     if available and st["state"]=="working":return ""
-    color={"working":"green","partial":"orange","broken":"red","offline":"red","discontinued":"gray","untested":"gray"}[st["state"]]
+    color={"working":"green","partial":"orange","optimization":"orange","broken":"red","offline":"red","discontinued":"gray","untested":"gray"}[st["state"]]
     return f" [COLOR {color}][{core.SITE_STATES[st['state']]}][/COLOR]"
 
 def show_status():
@@ -139,10 +139,10 @@ def install_batch(action):
         done(False);return
     if not DIALOG.yesno(TITLE,f"Install and enable {len(picked)} selected package(s) from the EvelK archive? Only trusted Python packages should be installed. Close CuMination before updating."):
         done(False);return
-    partial=[p for p in picked if core.site_status(p)["state"]=="partial"]
+    partial=[p for p in picked if core.site_status(p)["state"] in {"partial","optimization"}]
     if partial:
-        DIALOG.textviewer("Known issues","\n\n".join(p["title"]+": "+(core.site_status(p)["reason"] or "Partially working") for p in partial))
-        if not DIALOG.yesno(TITLE,"Continue with partially working sites?"):
+        DIALOG.textviewer("Known issues","\n\n".join(p["title"]+" — "+core.SITE_STATES[core.site_status(p)["state"]]+": "+(core.site_status(p)["reason"] or "No additional information.") for p in partial))
+        if not DIALOG.yesno(TITLE,"Continue with sites that have known issues or need optimization?"):
             done(False);return
     if target.getSetting("custom_sites")!="true":
         if not DIALOG.yesno(TITLE,"Custom sites are disabled globally in CuMination. Enable this feature? Previously enabled custom sites may also load."):

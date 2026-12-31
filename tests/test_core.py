@@ -85,6 +85,21 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):gh.package(blocked)
         self.assertEqual(core.site_status(item)["state"],"untested")
         self.assertEqual(len(core.available([dict(item,site_status={"state":"partial"})],{})),1)
+    def test_optimization_status_remains_available(self):
+        data,item=package()
+        item["path"]="sites/sample/releases/sample-1.0.0.zip"
+        item["site_status"]={"state":"partial","category":"optimization","reason":"Slow menu","checked":"2026-12-31"}
+        class Fake(core.PublicArchive):
+            def __init__(self):pass
+            def get(self,path,limit=core.LIMIT):
+                if path=="catalog.json":return json.dumps({"format":"evelk-kodi-catalog-v1","items":[item],"unavailable":[]}).encode()
+                return data
+        gh=Fake();cat=gh.catalogue()
+        p=cat["items"][0]
+        self.assertEqual(core.site_status(p)["state"],"optimization")
+        self.assertEqual(core.SITE_STATES[core.site_status(p)["state"]],"Needs optimization")
+        self.assertEqual(len(core.available([p],{})),1)
+        self.assertEqual(gh.package(p),data)
     def test_invalid_catalog(self):
         _,item=package();item["path"]="sites/sample/releases/sample-1.0.0.zip"
         class Fake(core.PublicArchive):

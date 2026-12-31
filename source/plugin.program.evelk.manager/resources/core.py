@@ -16,7 +16,7 @@ import zipfile
 
 REPOSITORY = "EvelK1203/Cumination-Custom-Sites"
 LIMIT = 50 * 1024 * 1024
-SITE_STATES = {"working":"Working", "partial":"Partially working", "broken":"Broken", "offline":"Site offline", "discontinued":"Discontinued", "untested":"Untested"}
+SITE_STATES = {"working":"Working", "partial":"Partially working", "optimization":"Needs optimization", "broken":"Broken", "offline":"Site offline", "discontinued":"Discontinued", "untested":"Untested"}
 BLOCKED_STATES = {"broken","offline","discontinued"}
 DB_COLUMNS = {
     "custom_sites": {"author","name","title","url","image","about","version","installed_at","enabled","module_file"},
@@ -49,6 +49,7 @@ def site_status(item):
     value=item.get("site_status",{})
     if not isinstance(value,dict):raise ValueError("Invalid site status")
     state=value.get("state","untested")
+    if state=="partial" and value.get("category")=="optimization":state="optimization"
     reason=value.get("reason","")
     checked=value.get("checked","")
     if state not in SITE_STATES or not isinstance(reason,str) or not isinstance(checked,str):raise ValueError("Invalid site status")

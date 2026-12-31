@@ -1,3 +1,7 @@
+1.2.1
+- Add Needs optimization status for working sites with performance or usability issues.
+- Keep these sites installable with a warning.
+
 1.2.0
 - Add all-site and unavailable-site status views, current installed-site status, and partial-site warnings.
 - Exclude broken, offline and discontinued packages from installations and updates.
