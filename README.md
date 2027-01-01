@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="zips/plugin.program.evelk.manager/icon.png" alt="EvelK Custom Site Manager logo" width="300" />
+  <img src="zips/plugin.program.evelk.manager/icon.png" alt="EvelK Custom Site Manager logo" width="450" />
 </p>
 
 The official repository for **EvelK Custom Site Manager**, a companion add-on for the [Cumination Kodi add-on](https://github.com/dobbelina/repository.dobbelina).
