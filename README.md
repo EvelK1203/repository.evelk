@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="zips/plugin.program.evelk.manager/icon.png" alt="EvelK Custom Site Manager logo" width="200" />
+  <img src="zips/plugin.program.evelk.manager/icon.png" alt="EvelK Custom Site Manager logo" width="300" />
 </p>
 
-The official repository for **EvelK Custom Site Manager**, a companion add-on for the [CuMination Kodi add-on](https://github.com/dobbelina/repository.dobbelina).
+The official repository for **EvelK Custom Site Manager**, a companion add-on for the [Cumination Kodi add-on](https://github.com/dobbelina/repository.dobbelina).
 
 The Site Manager makes it easy to discover, install and update custom sites from the [EvelK Custom Sites archive](https://github.com/EvelK1203/Cumination-Custom-Sites) directly in Kodi.
 
@@ -12,8 +12,8 @@ The Site Manager makes it easy to discover, install and update custom sites from
 - View site health, known issues and last checked dates, including installed sites.
 - Broken, offline and discontinued sites are excluded from installation and updates; partially working sites and sites needing optimization display a warning.
 - Install individual sites or select multiple sites at once.
-- Enable selected sites in CuMination as part of installation.
-- Optionally add installed sites to an existing or new CuMination custom list.
+- Enable selected sites in Cumination as part of installation.
+- Optionally add installed sites to an existing or new Cumination custom list.
 - Verify package integrity before installation.
 - Receive automatic updates to the Site Manager through the standard Kodi repository system.
 - No GitHub account or access token required.
@@ -46,14 +46,14 @@ Kodi will automatically install future Site Manager updates if automatic updates
 
 ## Using the Site Manager
 
-1. Open CuMination at least once to initialize its database, then exit the add-on.
+1. Open Cumination at least once to initialize its database, then exit the add-on.
 2. Open **EvelK Custom Site Manager** from **Program add-ons**.
 3. Browse the available new sites and updates. Sites already installed at the current version are not listed.
 4. Select the packages you want and confirm installation.
 5. Optionally add the installed sites to a new or existing custom list.
-6. Reopen CuMination to access your sites.
+6. Reopen Cumination to access your sites.
 
-The manager preserves existing favourites and verifies package integrity before installation. Back up your CuMination profile before making changes. Install only custom-site packages you trust.
+The manager preserves existing favourites and verifies package integrity before installation. Back up your Cumination profile before making changes. Install only custom-site packages you trust.
 
 ## Site status
 
@@ -65,16 +65,14 @@ Maintainers can change a status in EvelK Archive Utility 1.1.2 or later without 
 
 - [EvelK Repository installation source](https://evelk1203.github.io/)
 - [EvelK Custom Sites archive](https://github.com/EvelK1203/Cumination-Custom-Sites)
-- [CuMination — official GitHub repository](https://github.com/dobbelina/repository.dobbelina)
-- [CuMination installation source](https://dobbelina.github.io/)
+- [Cumination — official GitHub repository](https://github.com/dobbelina/repository.dobbelina)
+- [Cumination installation source](https://dobbelina.github.io/)
 
 ## Acknowledgements
 
-A special thank you to **[Dobbelina](https://github.com/dobbelina)** for developing and maintaining CuMination, and for the tremendous amount of work that has gone into making the add-on available to the Kodi community.
+A special thank you to **[Dobbelina](https://github.com/dobbelina)** for developing and maintaining Cumination, and for the tremendous amount of work that has gone into making the add-on available to the Kodi community.
 
-Thanks also to CuMination's original authors, Whitecream and holisticdioxide, and to all the contributors who have helped maintain and improve the project.
-
-EvelK Custom Site Manager is an independent companion project and is not affiliated with the official CuMination development team.
+EvelK Custom Site Manager is an independent companion project and is not affiliated with the official Cumination development team.
 
 ---
 
